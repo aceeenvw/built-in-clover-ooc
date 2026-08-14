@@ -1,18 +1,15 @@
 /*
  * ⊹ CLOVER OOC ⊹
  * Wand-menu button that opens the CLOVER OOC site in a fullscreen in-app frame.
- * The frame is created on first open and destroyed on close; nothing is
- * fetched, prefetched or preconnected while the overlay is closed.
  */
 
 const TAG = 'COC';
 const SITE_URL = 'https://aceeenvw.github.io/clover-ooc/';
 const LOAD_TIMEOUT_MS = 15000;
-const TAP_DEBOUNCE_MS = 400;
 const MOUNT_RETRIES = 10;
 const MOUNT_RETRY_MS = 300;
 
-const VERSION = '1.0.2';
+const VERSION = '1.0.0';
 const BUILD_ID = btoa(
     [0x02, 0x02, 0x00, 0x09, 0x08, 0x01]
         .reduce((acc, d) => acc.concat(acc[acc.length - 1] + d), [0x61])
@@ -60,7 +57,7 @@ function t(key) {
 
 const els = {};
 const teardown = [];
-let open = false;
+let isOpen = false;
 let loadTimer = null;
 let mountTimer = null;
 let historyPushed = false;
@@ -91,13 +88,9 @@ function addWandButton() {
     text.textContent = t('label');
     btn.append(icon, text);
 
-    let lastFire = 0;
     const activate = (e) => {
         // No stopPropagation: SillyTavern closes the wand dropdown on bubble.
         e.preventDefault();
-        const now = Date.now();
-        if (now - lastFire < TAP_DEBOUNCE_MS) return;
-        lastFire = now;
         openOverlay();
     };
     on(btn, 'click', activate);
@@ -205,7 +198,6 @@ function loadFrame() {
     frame.className = 'coc-frame';
     frame.title = t('label');
     frame.referrerPolicy = 'no-referrer';
-    frame.setAttribute('scrolling', 'yes');
     frame.setAttribute(
         'sandbox',
         'allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-forms',
@@ -231,12 +223,11 @@ function loadFrame() {
 // ===== OPEN / CLOSE =====
 
 function openOverlay() {
-    if (open) return;
+    if (isOpen) return;
     if (!els.overlay) buildOverlay();
 
     lastFocus = document.activeElement;
-    open = true;
-    document.documentElement.classList.add('coc-locked');
+    isOpen = true;
     document.body.classList.add('coc-locked');
     els.overlay.classList.add('coc-open');
     loadFrame();
@@ -251,13 +242,12 @@ function openOverlay() {
 }
 
 function closeOverlay(fromPopstate = false) {
-    if (!open) return;
-    open = false;
+    if (!isOpen) return;
+    isOpen = false;
 
     clearFrame();
     els.overlay.classList.remove('coc-open');
     els.overlay.removeAttribute('data-state');
-    document.documentElement.classList.remove('coc-locked');
     document.body.classList.remove('coc-locked');
 
     const shouldPop = historyPushed && !fromPopstate;
@@ -277,14 +267,14 @@ function closeOverlay(fromPopstate = false) {
 // ===== INIT =====
 
 on(document, 'keydown', (e) => {
-    if (open && e.key === 'Escape') {
+    if (isOpen && e.key === 'Escape') {
         e.preventDefault();
         closeOverlay();
     }
 });
 
 on(window, 'popstate', () => {
-    if (open) closeOverlay(true);
+    if (isOpen) closeOverlay(true);
 });
 
 mountWandButton();

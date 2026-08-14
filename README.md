@@ -15,8 +15,8 @@ Open the wand menu (🪄) and pick **CLOVER OOC**.
 
 | Control | Action |
 |---|---|
-| ✕ (top right) | Close |
-| ↻ (top left) | Back to the site's start page |
+| ✕ (top left) | Close |
+| ↻ (below close) | Back to the site's start page |
 | `Esc` | Close |
 | Back button / gesture | Close |
 
