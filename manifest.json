@@ -1,0 +1,16 @@
+{
+    "display_name": "⊹ CLOVER OOC ⊹",
+    "loading_order": 40,
+    "requires": [],
+    "optional": [],
+    "js": "index.js",
+    "css": "style.css",
+    "author": "aceenvw",
+    "version": "1.0.2",
+    "license": "AGPL-3.0-or-later",
+    "homePage": "https://github.com/aceeenvw/built-in-clover-ooc",
+    "auto_update": true,
+    "hooks": {
+        "disable": "disable"
+    }
+}
